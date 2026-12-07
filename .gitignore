@@ -5,7 +5,6 @@ _*.*
 build_and_verify.mjs
 
 # ---- 导出产生的数据文件（绝不入库：含个人词条） ----
-dist/
 dist/*.csv
 dist/*.json
 dist/*.md
