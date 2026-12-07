@@ -1,0 +1,40 @@
+/* 生词本 —— 偏好设置面板专用样式
+   仅覆盖输入框等少量控件，避免污染 Zotero 设置窗口整体外观。
+   Zotero 8+ 已移除 XUL <textbox>，改用 <html:input>，需自行补齐盒模型行为。 */
+
+#vocab-prefs {
+	padding: 8px 4px;
+}
+
+#vocab-prefs groupbox {
+	margin-bottom: 6px;
+}
+
+/* HTML 元素在 XUL 盒模型中不识别 flex 属性，必须用 CSS 控制 */
+#vocab-prefs .vocab-input {
+	font-family: inherit;
+	font-size: 13px;
+	color: -moz-FieldText;
+	padding: 4px 8px;
+	border: 1px solid ThreeDLightShadow;
+	border-radius: 4px;
+	background: -moz-Field;
+	min-width: 0;
+}
+
+#vocab-prefs .vocab-input-flex {
+	flex: 1 1 auto;
+}
+
+#vocab-prefs hbox {
+	gap: 6px;
+}
+
+#vocab-prefs .vocab-fieldlabel {
+	min-width: 120px;
+}
+
+#vocab-prefs .vocab-muted {
+	opacity: 0.75;
+	font-size: 12px;
+}

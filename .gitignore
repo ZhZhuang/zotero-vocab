@@ -1,0 +1,24 @@
+# ---- 本地调试 / 临时文件（不入库） ----
+*.log
+startup.log
+_*.*
+build_and_verify.mjs
+
+# ---- 导出产生的数据文件（绝不入库：含个人词条） ----
+dist/
+dist/*.csv
+dist/*.json
+dist/*.md
+dist/*.txt
+生词本-*
+
+# ---- WorkBuddy 本地记忆（仅本地，不入库） ----
+.workbuddy/
+
+# ---- 依赖 / 构建缓存（如有） ----
+node_modules/
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+Thumbs.db
+*.swp

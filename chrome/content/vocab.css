@@ -1,0 +1,688 @@
+/* 生词本 Vocabulary Builder —— 样式表（浅色） */
+
+:root {
+	--vb-bg: #f7f8fa;
+	--vb-surface: #ffffff;
+	--vb-border: #e3e6ec;
+	--vb-border-strong: #cfd4dd;
+	--vb-text: #1f2430;
+	--vb-muted: #6b7280;
+	--vb-accent: #4f46e5;
+	--vb-accent-soft: #eef2ff;
+	--vb-danger: #dc2626;
+	--vb-radius: 8px;
+}
+
+window {
+	background: var(--vb-bg);
+	color: var(--vb-text);
+	font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+	font-size: 13px;
+}
+
+/* ---------------- 顶部工具条 ---------------- */
+.vocab-toolbar {
+	padding: 8px 12px;
+	background: var(--vb-surface);
+	border-bottom: 1px solid var(--vb-border);
+	gap: 8px;
+}
+
+.vocab-brand {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding-right: 6px;
+}
+.vocab-brand-mark {
+	font-weight: 700;
+	color: var(--vb-accent);
+	letter-spacing: 0.02em;
+}
+.vocab-brand-sub {
+	color: var(--vb-muted);
+	font-size: 12px;
+}
+
+.vocab-search {
+	flex: 0 1 320px;
+	min-width: 180px;
+	padding: 5px 10px;
+	border: 1px solid var(--vb-border-strong);
+	border-radius: 999px;
+	background: #fff;
+	font-size: 13px;
+}
+.vocab-search:focus {
+	outline: none;
+	border-color: var(--vb-accent);
+	box-shadow: 0 0 0 3px var(--vb-accent-soft);
+}
+
+.vocab-select {
+	min-width: 120px;
+}
+
+.vocab-btn {
+	padding: 4px 10px;
+}
+.vocab-btn-primary {
+	font-weight: 600;
+}
+.vocab-btn-icon {
+	min-width: 30px;
+}
+.vocab-btn-danger {
+	color: var(--vb-danger);
+}
+
+.vocab-checkbox {
+	padding-top: 2px;
+}
+
+/* ---------------- 视图切换 ---------------- */
+.vocab-tabs {
+	display: flex;
+	gap: 4px;
+	padding: 8px 12px 0;
+	background: var(--vb-bg);
+}
+.vocab-tab {
+	padding: 5px 14px;
+	border: 1px solid transparent;
+	border-bottom: none;
+	border-radius: 8px 8px 0 0;
+	background: transparent;
+	color: var(--vb-muted);
+	cursor: pointer;
+	font-size: 13px;
+}
+.vocab-tab:hover {
+	color: var(--vb-text);
+}
+.vocab-tab.is-active {
+	background: var(--vb-surface);
+	border-color: var(--vb-border);
+	color: var(--vb-accent);
+	font-weight: 600;
+}
+
+/* ---------------- 内容区 ---------------- */
+.vocab-content {
+	overflow: auto;
+	padding: 12px;
+	background: var(--vb-bg);
+	box-sizing: border-box;
+}
+
+.vocab-list {
+	display: grid;
+	gap: 10px;
+}
+
+.vocab-card {
+	background: var(--vb-surface);
+	border: 1px solid var(--vb-border);
+	border-radius: var(--vb-radius);
+	padding: 10px 12px;
+}
+.vocab-card:hover {
+	border-color: var(--vb-border-strong);
+	box-shadow: 0 1px 4px rgba(20, 24, 40, 0.06);
+}
+.vocab-card.is-quiz .vocab-term {
+	letter-spacing: 2px;
+	color: var(--vb-muted);
+}
+
+.vocab-card-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.vocab-term {
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+.vocab-pos,
+.vocab-reading {
+	color: var(--vb-muted);
+	font-size: 12px;
+}
+.vocab-pos {
+	background: var(--vb-accent-soft);
+	color: var(--vb-accent);
+	border-radius: 4px;
+	padding: 1px 6px;
+}
+.vocab-count {
+	font-size: 12px;
+	color: #b45309;
+	background: #fef3c7;
+	border-radius: 999px;
+	padding: 1px 8px;
+}
+.vocab-spacer {
+	flex: 1;
+}
+
+.vocab-dots {
+	display: inline-flex;
+	gap: 2px;
+}
+.vocab-dot {
+	width: 12px;
+	height: 12px;
+	border: none;
+	padding: 0;
+	border-radius: 50%;
+	background: #e5e7eb;
+	cursor: pointer;
+}
+.vocab-dot.is-on {
+	background: #f59e0b;
+}
+
+.vocab-card-body {
+	margin-top: 6px;
+	display: grid;
+	gap: 4px;
+}
+.vocab-label {
+	display: inline-block;
+	min-width: 34px;
+	margin-right: 6px;
+	color: var(--vb-muted);
+	font-size: 12px;
+}
+.vocab-def {
+	display: flex;
+	align-items: flex-start;
+	gap: 2px;
+	line-height: 1.6;
+}
+.vocab-def-text {
+	flex: 1;
+	padding: 2px 6px;
+	margin: -2px -6px;
+	border-radius: 5px;
+	cursor: text;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+.vocab-def-text:hover {
+	background: #f4f5f8;
+}
+.vocab-def-text.is-empty {
+	color: var(--vb-muted);
+	font-style: italic;
+}
+.vocab-def-text.is-auto {
+	color: #4b5563;
+}
+.vocab-def-input {
+	flex: 1;
+	width: 100%;
+	font: inherit;
+	font-size: 13px;
+	line-height: 1.6;
+	color: #1f2430;
+	padding: 5px 7px;
+	border: 1px solid var(--vb-accent);
+	border-radius: 5px;
+	background: #fff;
+	resize: vertical;
+}
+.vocab-def-input:focus {
+	outline: 2px solid var(--vb-accent-soft);
+}
+.vocab-hint {
+	align-self: center;
+	flex: none;
+	margin-left: 8px;
+	font-size: 11px;
+	color: var(--vb-muted);
+	white-space: nowrap;
+}
+.vocab-def.is-empty .vocab-muted {
+	font-style: italic;
+}
+
+.vocab-ctx {
+	margin: 6px 0 0;
+	padding: 8px 10px;
+	border-left: 3px solid var(--vb-accent);
+	background: #fbfbfd;
+	border-radius: 0 6px 6px 0;
+	color: #333844;
+	line-height: 1.6;
+}
+.vocab-ctx mark {
+	background: #fde68a;
+	color: inherit;
+	padding: 0 1px;
+	border-radius: 2px;
+}
+.vocab-ctx-text.is-blanked mark {
+	background: #e5e7eb;
+	color: transparent;
+}
+.vocab-src {
+	margin-top: 4px;
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	align-items: center;
+	font-size: 12px;
+	color: var(--vb-muted);
+}
+.vocab-src-title {
+	color: #374151;
+	font-weight: 600;
+}
+.vocab-page {
+	background: #f3f4f6;
+	border-radius: 4px;
+	padding: 0 6px;
+}
+.vocab-link,
+.vocab-mini {
+	border: 1px solid var(--vb-border-strong);
+	background: #fff;
+	border-radius: 5px;
+	padding: 2px 8px;
+	font-size: 12px;
+	color: #374151;
+	cursor: pointer;
+}
+.vocab-link:hover,
+.vocab-mini:hover {
+	border-color: var(--vb-accent);
+	color: var(--vb-accent);
+}
+.vocab-mini.is-danger:hover {
+	border-color: var(--vb-danger);
+	color: var(--vb-danger);
+}
+
+.vocab-more-ctx {
+	margin-top: 4px;
+	font-size: 12px;
+	color: var(--vb-muted);
+}
+.vocab-ctx-mini {
+	padding: 3px 0;
+	border-top: 1px dashed var(--vb-border);
+}
+
+.vocab-card-foot {
+	margin-top: 8px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.vocab-chips {
+	display: inline-flex;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+.vocab-chip {
+	--chip: #94a3b8;
+	font-size: 12px;
+	padding: 1px 9px;
+	border-radius: 999px;
+	background: #f4f5f8;
+	color: #374151;
+	border: 1px solid var(--vb-border);
+	cursor: pointer;
+}
+.vocab-chip::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 5px;
+	vertical-align: 1px;
+	border-radius: 50%;
+	background: var(--chip);
+}
+
+.vocab-empty {
+	display: grid;
+	gap: 6px;
+	place-items: center;
+	padding: 48px 24px;
+	text-align: center;
+	border: 1px dashed var(--vb-border-strong);
+	border-radius: var(--vb-radius);
+	background: var(--vb-surface);
+}
+.vocab-empty-title {
+	font-size: 15px;
+	font-weight: 600;
+}
+.vocab-muted {
+	color: var(--vb-muted);
+	font-size: 12px;
+}
+
+/* ---------------- 按文献 ---------------- */
+.vocab-source {
+	background: var(--vb-surface);
+	border: 1px solid var(--vb-border);
+	border-radius: var(--vb-radius);
+	padding: 10px 12px;
+	margin-bottom: 8px;
+}
+.vocab-source-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.vocab-source-title {
+	font-weight: 700;
+}
+.vocab-source-terms {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-top: 8px;
+}
+.vocab-term-pill {
+	border: 1px solid var(--vb-border-strong);
+	background: #fbfbfd;
+	border-radius: 999px;
+	padding: 2px 10px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.vocab-term-pill:hover {
+	border-color: var(--vb-accent);
+	color: var(--vb-accent);
+}
+
+/* ---------------- 统计 ---------------- */
+.vocab-stats {
+	display: grid;
+	gap: 12px;
+}
+.vocab-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 10px;
+}
+.vocab-kpi {
+	background: var(--vb-surface);
+	border: 1px solid var(--vb-border);
+	border-radius: var(--vb-radius);
+	padding: 12px;
+	display: grid;
+	gap: 2px;
+}
+.vocab-kpi b {
+	font-size: 22px;
+	color: var(--vb-accent);
+}
+.vocab-panel-card {
+	background: var(--vb-surface);
+	border: 1px solid var(--vb-border);
+	border-radius: var(--vb-radius);
+	padding: 12px;
+}
+.vocab-panel-card h3 {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: #374151;
+}
+.vocab-bar-row {
+	display: grid;
+	grid-template-columns: 140px 1fr 40px;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 5px;
+}
+.vocab-bar-label {
+	font-size: 12px;
+	color: #374151;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vocab-bar-track {
+	height: 8px;
+	background: #f1f2f6;
+	border-radius: 999px;
+	overflow: hidden;
+}
+.vocab-bar-fill {
+	height: 100%;
+	background: var(--vb-accent);
+	border-radius: 999px;
+}
+.vocab-bar-value {
+	font-size: 12px;
+	color: var(--vb-muted);
+	text-align: right;
+}
+.vocab-top-row {
+	display: grid;
+	grid-template-columns: 160px 1fr 32px;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	padding: 2px 0;
+}
+.vocab-top-term {
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vocab-spark {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 70px;
+}
+.vocab-spark-col {
+	flex: 1;
+	background: var(--vb-accent);
+	opacity: 0.75;
+	border-radius: 2px 2px 0 0;
+}
+
+/* ---------------- 状态栏 ---------------- */
+.vocab-statusbar {
+	padding: 5px 12px;
+	border-top: 1px solid var(--vb-border);
+	background: var(--vb-surface);
+	color: var(--vb-muted);
+	font-size: 12px;
+}
+
+/* ---------------- 设置面板 ---------------- */
+.vocab-panel {
+	position: fixed;
+	right: 14px;
+	top: 56px;
+	width: 360px;
+	max-height: 70%;
+	overflow: auto;
+	background: var(--vb-surface);
+	border: 1px solid var(--vb-border-strong);
+	border-radius: 10px;
+	box-shadow: 0 8px 28px rgba(20, 24, 40, 0.14);
+	padding: 12px;
+	z-index: 100;
+}
+.vocab-panel-head {
+	margin-bottom: 8px;
+}
+.vocab-panel-title {
+	font-weight: 700;
+}
+.vocab-field-list {
+	display: grid;
+	gap: 4px;
+	margin: 8px 0;
+	max-height: 220px;
+	overflow: auto;
+}
+.vocab-field-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 0;
+	border-bottom: 1px dashed var(--vb-border);
+}
+.vocab-field-name {
+	flex: 1;
+}
+.vocab-swatch {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	display: inline-block;
+}
+
+/* ---------------- 对话框 ---------------- */
+.vocab-dialog {
+	padding: 10px 12px;
+	gap: 6px;
+}
+.vocab-dialog-title {
+	margin: 0 0 4px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #374151;
+}
+/* Zotero 8+（Firefox 140）已移除 XUL <textbox>，统一改用 <html:input>/<html:textarea>。
+   注意：HTML 元素在 XUL 盒模型中不识别 flex 属性，只能通过 CSS 控制伸缩。 */
+.vocab-input {
+	font-family: inherit;
+	font-size: 13px;
+	color: var(--vb-text);
+	padding: 5px 9px;
+	border: 1px solid var(--vb-border-strong);
+	border-radius: 6px;
+	background: var(--vb-surface);
+	min-width: 0;
+}
+.vocab-input:focus {
+	outline: none;
+	border-color: var(--vb-accent);
+	box-shadow: 0 0 0 3px var(--vb-accent-soft);
+}
+.vocab-input::placeholder {
+	color: var(--vb-muted);
+}
+.vocab-input-big {
+	font-size: 15px;
+	font-weight: 600;
+}
+/* 在 hbox 内随剩余空间伸展 */
+.vocab-input-flex {
+	flex: 1 1 auto;
+}
+/* 独占一行铺满 */
+.vocab-input-block {
+	width: 100%;
+	box-sizing: border-box;
+}
+.vocab-textarea {
+	font-family: inherit;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--vb-text);
+	padding: 6px 9px;
+	border: 1px solid var(--vb-border-strong);
+	border-radius: 6px;
+	background: var(--vb-surface);
+	width: 100%;
+	box-sizing: border-box;
+	resize: vertical;
+	min-width: 0;
+}
+.vocab-textarea:focus {
+	outline: none;
+	border-color: var(--vb-accent);
+	box-shadow: 0 0 0 3px var(--vb-accent-soft);
+}
+.vocab-textarea::placeholder {
+	color: var(--vb-muted);
+}
+.vocab-fieldlabel {
+	color: var(--vb-muted);
+	font-size: 12px;
+	margin-right: 4px;
+}
+.vocab-source-line {
+	color: var(--vb-muted);
+	font-size: 12px;
+	padding-top: 4px;
+}
+.vocab-field-picker {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-bottom: 6px;
+}
+.vocab-field-opt {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	border: 1px solid var(--vb-border-strong);
+	border-radius: 999px;
+	padding: 2px 9px;
+	font-size: 12px;
+	cursor: pointer;
+	background: #fff;
+}
+.vocab-field-opt.is-on {
+	border-color: var(--vb-accent);
+	color: var(--vb-accent);
+	background: var(--vb-accent-soft);
+}
+.vocab-dialog-foot {
+	margin-top: 8px;
+}
+
+/* ---------------- 阅读器划选浮层 ---------------- */
+.vocab-popup-item {
+	padding: 4px 10px;
+	cursor: pointer;
+	font-size: 13px;
+	white-space: nowrap;
+}
+.vocab-popup-item:hover {
+	background: var(--vb-accent-soft);
+	border-radius: 4px;
+	color: var(--vb-accent);
+}
+
+.vocab-term-link { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.vocab-term-link:hover, .vocab-src-title:hover { text-decoration: underline; }
+.vocab-src-title { cursor: pointer; }
+
+.vocab-pronunciation { display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; margin-left:8px; }
+.vocab-ipa { font-size: 13px; color:#64748b; }
+.vocab-translation { margin-top:6px; }
+.vocab-inline-translation { margin-top:6px; padding:8px 10px; background:rgba(79,70,229,.07); border-left:3px solid #818cf8; white-space:pre-wrap; }
+.vocab-inline-translation[hidden] { display:none; }
+
+.vocab-font-controls { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+.vocab-font-controls button { font:inherit; cursor:pointer; }
+.vocab-source-details { display:grid; gap:10px; margin-top:12px; }
+.vocab-source-details[hidden] { display:none; }
+.vocab-audio-status { color:var(--vb-muted); font-size:12px; }
+.vocab-card-head, .vocab-source-head { flex-wrap:wrap; }
+.vocab-toolbar { overflow-x:auto; }
+
+.vocab-language-panel[hidden] { display: none; }
+.vocab-language-options { display: grid; gap: 12px; }
+.vocab-language-options > label { display: flex; align-items: center; gap: 8px; }
+.vocab-language-options select { flex: 1; min-width: 0; padding: 4px 6px; font: inherit; }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE window>
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+	  xmlns:html="http://www.w3.org/1999/xhtml"
+	  id="vocab-prefs">
+
+	<!-- Zotero 8+（Firefox 140）已移除 XUL 的 textbox 元素，统一使用 html:input -->
+
+	<groupbox>
+		<label><html:h2>收藏方式</html:h2></label>
+		<hbox align="center">
+			<label value="划选后收藏的快捷键" class="vocab-fieldlabel"/>
+			<html:input id="pref-shortcut" type="text" size="14" placeholder="Ctrl+Alt+W"/>
+			<label value="在阅读器内划选文本后按下即可收藏（形如 Ctrl+Alt+W / Alt+W）" class="vocab-muted"/>
+		</hbox>
+		<hbox align="center">
+			<label value="上下文句子最大长度" class="vocab-fieldlabel"/>
+			<html:input id="pref-contextMaxLen" type="number" size="6" min="40" max="2000" step="10"/>
+			<label value="字符（超出时以目标词为中心截断）" class="vocab-muted"/>
+		</hbox>
+		<checkbox id="pref-autoDefinition" label="自动把上下文句子填入释义（之后可在生词本里点击改写）"/>
+		<checkbox id="pref-showToast" label="收藏后显示提示气泡"/>
+	</groupbox>
+
+	<groupbox>
+		<label><html:h2>数据与备份</html:h2></label>
+		<hbox align="center">
+			<label value="数据目录" class="vocab-fieldlabel"/>
+			<html:input id="pref-dataDir" type="text" class="vocab-input vocab-input-flex"
+				placeholder="留空则使用 Zotero 数据目录下的 vocab/"/>
+			<button id="pref-browse" label="浏览…"/>
+			<button id="pref-openDir" label="打开"/>
+		</hbox>
+		<checkbox id="pref-autoBackup" label="每 20 次变更自动备份一次"/>
+		<hbox align="center">
+			<label value="保留备份份数" class="vocab-fieldlabel"/>
+			<html:input id="pref-backupKeep" type="number" size="6" min="1" max="99" step="1"/>
+		</hbox>
+		<hbox>
+			<button id="pref-openWindow" label="打开生词本…"/>
+			<button id="pref-backup" label="立即备份"/>
+			<button id="pref-import" label="导入 JSON…"/>
+			<button id="pref-exportJSON" label="导出 JSON…"/>
+		</hbox>
+		<label id="pref-stats" class="vocab-muted"/>
+	</groupbox>
+
+	<groupbox>
+		<label><html:h2>关于</html:h2></label>
+		<label class="vocab-muted"
+			value="生词本 Vocabulary Builder：在阅读器内划选外文词汇，一键收录词汇与上下文句子；可在生词本中改写释义、检索、自测与导出。添加生词时自动调用百度翻译（国内直连、免 Key）生成中文释义并保存，释义可在生词本中点击改写。"/>
+	</groupbox>
+</vbox>

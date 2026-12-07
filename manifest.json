@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "生词本 Vocabulary Builder for Zotero",
+  "version": "0.5.4",
+  "description": "在外文文献阅读器中划选陌生词汇，一键收录词汇与上下文句子，不弹窗不填表；添加时调用百度翻译免密接口（国内直连、免 Key）自动填入中文释义（后台异步，不阻塞收藏），生词本展示只读已存释义不再联网。释义可点击改写，支持检索与导出。",
+  "author": "word-collect",
+  "homepage_url": "https://github.com/",
+  "applications": {
+    "zotero": {
+      "id": "vocab@word-collect.local",
+      "update_url": "https://example.com/zotero-vocab/updates.json",
+      "strict_min_version": "8.0",
+      "strict_max_version": "10.9.9"
+    }
+  }
+}

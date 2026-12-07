@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>生词本 Vocabulary Builder · 界面预览</title>
+<style>
+	:root {
+		--vb-bg: #f7f8fa;
+		--vb-surface: #ffffff;
+		--vb-border: #e3e6ec;
+		--vb-border-strong: #cfd4dd;
+		--vb-text: #1f2430;
+		--vb-muted: #6b7280;
+		--vb-accent: #4f46e5;
+		--vb-accent-soft: #eef2ff;
+		--vb-danger: #dc2626;
+		--vb-radius: 8px;
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: var(--vb-bg);
+		color: var(--vb-text);
+		font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+	}
+	.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+	header.hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+	header.hd h1 { font-size: 20px; margin: 0; }
+	header.hd .sub { color: var(--vb-muted); font-size: 13px; }
+	.note {
+		background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--vb-radius);
+		padding: 10px 12px; color: #78350f; font-size: 12.5px; margin: 12px 0 20px;
+	}
+	h2.sec { font-size: 14px; margin: 26px 0 8px; color: #374151; display: flex; align-items: center; gap: 8px; }
+	h2.sec::before { content: ""; width: 3px; height: 14px; background: var(--vb-accent); border-radius: 2px; }
+
+	/* ---------- 模拟阅读器 ---------- */
+	.reader { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); overflow: hidden; }
+	.reader-bar {
+		display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+		border-bottom: 1px solid var(--vb-border); background: #fbfbfd; color: var(--vb-muted); font-size: 12px;
+	}
+	.reader-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
+	.reader-body { position: relative; padding: 22px 30px 26px; }
+	.reader-page { max-width: 640px; margin: 0 auto; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.85; color: #23272f; }
+	.reader-page h3 { font-size: 16px; margin: 0 0 10px; }
+	.reader-page p { margin: 0 0 12px; text-align: justify; }
+	.reader-hint { text-align: center; color: var(--vb-muted); font-size: 12px; margin-top: 6px; }
+	.floater {
+		position: absolute; z-index: 20; display: none;
+		background: #fff; border: 1px solid var(--vb-border-strong); border-radius: 8px;
+		box-shadow: 0 6px 18px rgba(20,24,40,.16); padding: 3px; white-space: nowrap;
+	}
+	.floater button { border: none; background: transparent; cursor: pointer; padding: 5px 10px; font: inherit; color: var(--vb-accent); border-radius: 5px; }
+	.floater button:hover { background: var(--vb-accent-soft); }
+
+	/* ---------- 提示气泡 ---------- */
+	.toast {
+		position: fixed; right: 22px; bottom: 22px; z-index: 60;
+		background: #1f2430; color: #fff; padding: 9px 14px; border-radius: 8px;
+		box-shadow: 0 8px 24px rgba(20,24,40,.24); font-size: 13px; opacity: 0;
+		transform: translateY(8px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+	}
+	.toast.on { opacity: 1; transform: translateY(0); }
+
+	/* ---------- 生词本窗口 ---------- */
+	.app { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: 10px; overflow: hidden; }
+	.toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--vb-border); flex-wrap: wrap; }
+	.brand { display: flex; align-items: baseline; gap: 6px; padding-right: 4px; }
+	.brand b { color: var(--vb-accent); }
+	.brand span { color: var(--vb-muted); font-size: 12px; }
+	input.search, select.sel {
+		border: 1px solid var(--vb-border-strong); border-radius: 999px; background: #fff;
+		padding: 5px 12px; font: inherit; font-size: 13px; color: var(--vb-text);
+	}
+	select.sel { border-radius: 6px; }
+	input.search { flex: 0 1 320px; min-width: 170px; }
+	input.search:focus, select.sel:focus { outline: none; border-color: var(--vb-accent); box-shadow: 0 0 0 3px var(--vb-accent-soft); }
+	.spacer { flex: 1; }
+	.btn { border: 1px solid var(--vb-border-strong); background: #fff; border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: #374151; }
+	.btn:hover { border-color: var(--vb-accent); color: var(--vb-accent); }
+	.btn.danger:hover { border-color: var(--vb-danger); color: var(--vb-danger); }
+	.btn.icon { padding: 5px 9px; }
+	.chk { display: inline-flex; align-items: center; gap: 5px; color: #374151; cursor: pointer; user-select: none; }
+
+	.tabs { display: flex; gap: 4px; padding: 8px 12px 0; background: var(--vb-bg); }
+	.tab { border: 1px solid transparent; border-bottom: none; background: transparent; cursor: pointer; padding: 6px 14px; border-radius: 8px 8px 0 0; color: var(--vb-muted); font: inherit; font-size: 13px; }
+	.tab.active { background: var(--vb-surface); border-color: var(--vb-border); color: var(--vb-accent); font-weight: 600; }
+	.content { padding: 12px; background: var(--vb-bg); height: 540px; overflow: auto; }
+	.statusbar { display: flex; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--vb-border); color: var(--vb-muted); font-size: 12px; background: var(--vb-surface); }
+
+	.list { display: grid; gap: 10px; }
+	.card { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); padding: 10px 12px; }
+	.card:hover { border-color: var(--vb-border-strong); box-shadow: 0 1px 4px rgba(20,24,40,.06); }
+	.card.quiz .term { letter-spacing: 2px; color: var(--vb-muted); }
+	.card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.term { font-size: 16px; font-weight: 700; }
+	.count { font-size: 12px; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 1px 8px; }
+	.card-body { margin-top: 6px; display: grid; gap: 4px; }
+	.label { display: inline-block; min-width: 34px; margin-right: 6px; color: var(--vb-muted); font-size: 12px; }
+	.muted { color: var(--vb-muted); font-size: 12px; }
+
+	/* 释义：点击即改 */
+	.def { display: flex; align-items: flex-start; gap: 2px; line-height: 1.6; }
+	.def-text {
+		flex: 1; padding: 2px 6px; margin: -2px -6px; border-radius: 5px; cursor: text;
+		white-space: pre-wrap; word-break: break-word;
+	}
+	.def-text:hover { background: #f4f5f8; }
+	.def-text.is-empty { color: var(--vb-muted); font-style: italic; }
+	.def-text.is-auto { color: #4b5563; }
+	.def-input {
+		flex: 1; width: 100%; font: inherit; font-size: 13px; line-height: 1.6; color: #1f2430;
+		padding: 5px 7px; border: 1px solid var(--vb-accent); border-radius: 5px; background: #fff; resize: vertical;
+	}
+	.def-input:focus { outline: 2px solid var(--vb-accent-soft); }
+	.hint { align-self: center; flex: none; margin-left: 8px; font-size: 11px; color: var(--vb-muted); white-space: nowrap; }
+
+	blockquote.ctx { margin: 6px 0 0; padding: 8px 10px; border-left: 3px solid var(--vb-accent); background: #fbfbfd; border-radius: 0 6px 6px 0; line-height: 1.6; }
+	blockquote.ctx mark { background: #fde68a; padding: 0 1px; border-radius: 2px; }
+	.ctx-text.is-blanked { letter-spacing: 1px; color: var(--vb-muted); }
+	.src { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--vb-muted); }
+	.src b { color: #374151; font-weight: 600; }
+	.page { background: #f3f4f6; border-radius: 4px; padding: 0 6px; }
+	.mini { border: 1px solid var(--vb-border-strong); background: #fff; border-radius: 5px; padding: 2px 8px; font-size: 12px; color: #374151; cursor: pointer; font-family: inherit; }
+	.mini:hover { border-color: var(--vb-accent); color: var(--vb-accent); }
+	.mini.danger:hover { border-color: var(--vb-danger); color: var(--vb-danger); }
+	details.more { margin-top: 4px; font-size: 12px; color: var(--vb-muted); }
+	.ctx-mini { padding: 3px 0; border-top: 1px dashed var(--vb-border); }
+	.empty { display: grid; gap: 6px; place-items: center; padding: 48px 24px; text-align: center; border: 1px dashed var(--vb-border-strong); border-radius: var(--vb-radius); background: var(--vb-surface); }
+	.empty .t { font-size: 15px; font-weight: 600; }
+
+	.source { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); padding: 10px 12px; margin-bottom: 8px; }
+	.source-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	.source-title { font-weight: 700; }
+	.pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+	.pill { border: 1px solid var(--vb-border-strong); background: #fbfbfd; border-radius: 999px; padding: 2px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+	.pill:hover { border-color: var(--vb-accent); color: var(--vb-accent); }
+
+	.stats { display: grid; gap: 12px; }
+	.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+	.kpi { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); padding: 12px; display: grid; gap: 2px; }
+	.kpi b { font-size: 22px; color: var(--vb-accent); }
+	.pcard { background: var(--vb-surface); border: 1px solid var(--vb-border); border-radius: var(--vb-radius); padding: 12px; }
+	.pcard h3 { margin: 0 0 8px; font-size: 13px; color: #374151; }
+	.bar-row { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 8px; margin-bottom: 5px; }
+	.bar-row.clickable { cursor: pointer; border-radius: 5px; }
+	.bar-row.clickable:hover { background: var(--vb-accent-soft); }
+	.bar-label { font-size: 12px; color: #374151; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.track { height: 8px; background: #f1f2f6; border-radius: 999px; overflow: hidden; }
+	.fill { height: 100%; background: var(--vb-accent); border-radius: 999px; }
+	.val { font-size: 12px; color: var(--vb-muted); text-align: right; }
+	.spark { display: flex; align-items: flex-end; gap: 2px; height: 70px; }
+	.spark i { flex: 1; background: var(--vb-accent); opacity: .75; border-radius: 2px 2px 0 0; display: block; }
+
+	footer.doc { margin-top: 26px; color: var(--vb-muted); font-size: 12px; line-height: 1.9; }
+	code { background: #eef2ff; color: #3730a3; border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header class="hd">
+		<h1>生词本 · Vocabulary Builder for Zotero</h1>
+		<span class="sub">界面预览（模拟数据，可交互）</span>
+	</header>
+
+	<div class="note">
+		这是一个静态预览页：上半部分模拟 Zotero 内置阅读器，<b>划选任意词汇后点「＋ 加入生词本」，词汇与上下文句子即刻入库，不弹任何表单</b>；
+		下半部分是生词本窗口，<b>点击释义即可原地改写</b>。真实插件中数据存放在 <code>Zotero 数据目录/vocab/vocab.json</code>，全程不调用机器翻译。
+	</div>
+
+	<h2 class="sec">① 在阅读器中划选并一键收录（模拟）</h2>
+	<div class="reader">
+		<div class="reader-bar">
+			<span class="dot"></span><span class="dot"></span><span class="dot"></span>
+			<span style="margin-left:8px">Corpus Linguistics in Practice (2019) · Zotero 阅读器 · p.142</span>
+		</div>
+		<div class="reader-body" id="readerBody">
+			<div class="reader-page" id="readerPage">
+				<h3>5.2 Collocation and semantic prosody</h3>
+				<p id="p1">A collocation is a sequence of words that co-occur more often than would be expected by chance.
+				Corpus evidence shows that near-synonyms rarely share their collocational profiles; for instance,
+				the near-synonymous pair <em>cause</em> and <em>bring about</em> differ markedly in their semantic prosody,
+				the former attracting overwhelmingly negative collocates. Such distributional asymmetries are invisible
+				to intuition, yet they constrain the acceptability of a lexical item in academic prose.</p>
+				<p id="p2">Consequently, a frequency-driven approach to vocabulary pedagogy privileges the most recurrent
+				multi-word units over isolated lemmas. Researchers therefore report both raw frequencies and normalized
+				rates per million words, since corpora of unequal size cannot be compared directly.</p>
+			</div>
+			<div class="reader-hint">↑ 用鼠标划选上面段落中的任意词汇（试试 collocation、prosody、lemma、normalized）</div>
+			<div class="floater" id="floater"><button id="floatAdd">＋ 加入生词本</button></div>
+		</div>
+	</div>
+
+	<h2 class="sec">② 生词本窗口（点击释义即可改写）</h2>
+	<div class="app">
+		<div class="toolbar">
+			<div class="brand"><b>Vocab</b><span>生词本</span></div>
+			<input class="search" id="q" type="search" placeholder="检索词汇、释义、上下文、来源…"/>
+			<select class="sel" id="fSort">
+				<option value="updated">最近更新</option>
+				<option value="created">最近收录</option>
+				<option value="count">收录次数（高频优先）</option>
+				<option value="term">字母序</option>
+			</select>
+			<span class="spacer"></span>
+			<label class="chk"><input type="checkbox" id="quiz"/> 自测模式</label>
+			<button class="btn" id="btnNew">＋ 新增</button>
+			<select class="sel" id="exp">
+				<option value="">导出…</option>
+				<option value="csv">导出 CSV…</option>
+				<option value="md">导出 Markdown…</option>
+				<option value="anki">导出 Anki 卡片…</option>
+				<option value="json">导出 JSON 备份…</option>
+			</select>
+			<button class="btn icon" id="btnSet" title="数据设置">⚙</button>
+		</div>
+
+		<div class="tabs">
+			<button class="tab active" data-view="entries">词条</button>
+			<button class="tab" data-view="sources">按文献</button>
+			<button class="tab" data-view="stats">统计</button>
+		</div>
+
+		<div class="content" id="content"></div>
+		<div class="statusbar"><span id="status"></span><span class="spacer"></span><span class="muted">数据：…/Zotero/vocab</span></div>
+	</div>
+
+	<footer class="doc">
+		真实插件中：<code>Ctrl+Alt+W</code> 在阅读器内直接收藏；<code>工具 ▸ 生词本…</code> 打开管理窗口；
+		<code>设置 ▸ 生词本</code> 可改快捷键、上下文长度、释义自动填充与数据目录。<br/>
+		导出格式：CSV / Markdown / Anki 制卡文本 / JSON 备份 / Zotero 笔记；支持 JSON 导入与合并。
+	</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 模拟数据 ===================== */
+let ENTRIES = [
+	{ id:'e1', term:'collocation', count:3,
+		definition:'词语之间高于偶然概率的稳定共现关系，是语料库语言学的核心观察单位。',
+		createdAt:'2026-08-02', updatedAt:'2026-09-14',
+		contexts:[
+			{ text:'A collocation is a sequence of words that co-occur more often than would be expected by chance.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'142' },
+			{ text:'Such distributional asymmetries are invisible to intuition, yet they constrain the acceptability of a lexical item.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'142' }
+		]},
+	{ id:'e2', term:'semantic prosody', count:2,
+		definition:'the near-synonymous pair cause and bring about differ markedly in their semantic prosody, the former attracting overwhelmingly negative collocates.',
+		createdAt:'2026-08-05', updatedAt:'2026-09-12',
+		contexts:[{ text:'the near-synonymous pair cause and bring about differ markedly in their semantic prosody, the former attracting overwhelmingly negative collocates.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'142' }]},
+	{ id:'e3', term:'lemma', count:1,
+		definition:'词元：一个词项的所有屈折形式的抽象代表（如 go / goes / went）。',
+		createdAt:'2026-08-09', updatedAt:'2026-08-09',
+		contexts:[{ text:'a frequency-driven approach privileges the most recurrent multi-word units over isolated lemmas.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'143' }]},
+	{ id:'e4', term:'normalized rate', count:1,
+		definition:'按语料规模归一化后的频率（如每百万词），用于跨语料比较。',
+		createdAt:'2026-08-20', updatedAt:'2026-08-20',
+		contexts:[{ text:'Researchers therefore report both raw frequencies and normalized rates per million words.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'143' }]},
+	{ id:'e5', term:'attention', count:4,
+		definition:'（模型）注意力：按相关性对输入加权的机制。',
+		createdAt:'2026-07-11', updatedAt:'2026-09-08',
+		contexts:[
+			{ text:'Attention allows the decoder to focus on relevant source tokens at each step.', title:'Neural Machine Translation by Jointly Learning to Align', authors:'Bahdanau, D. 等', year:'2015', pageLabel:'3' },
+			{ text:'Multi-head attention projects queries, keys and values several times in parallel.', title:'Attention Is All You Need', authors:'Vaswani, A. 等', year:'2017', pageLabel:'4' }
+		]},
+	{ id:'e6', term:'transcription factor', count:2,
+		definition:'结合特定 DNA 序列调控基因转录的蛋白质。',
+		createdAt:'2026-09-01', updatedAt:'2026-09-10',
+		contexts:[{ text:'The transcription factor binds to the promoter region and recruits RNA polymerase.', title:'Molecular Biology of the Cell', authors:'Alberts, B. 等', year:'2021', pageLabel:'388' }]},
+	{ id:'e7', term:'gene expression', count:1,
+		definition:'基因信息被转录、翻译为功能产物的过程。',
+		createdAt:'2026-09-02', updatedAt:'2026-09-02',
+		contexts:[{ text:'Single-cell sequencing reveals heterogeneity of gene expression across cell types.', title:'Single-cell transcriptomics', authors:'Chen, L. 等', year:'2023', pageLabel:'7' }]},
+	{ id:'e8', term:'distributional', count:1,
+		definition:'Such distributional asymmetries are invisible to intuition.',
+		createdAt:'2026-09-13', updatedAt:'2026-09-13',
+		contexts:[{ text:'Such distributional asymmetries are invisible to intuition.', title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'142' }]}
+];
+
+const state = { view:'entries', q:'', sort:'updated', quiz:false, revealed:new Set() };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const mark = (text, term, blank) => {
+	let html = esc(text);
+	try { html = html.replace(new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'), blank ? '＿＿＿＿＿' : '<mark>$1</mark>'); } catch(e){}
+	return html;
+};
+
+function toast(text) {
+	const t = $('toast');
+	t.textContent = text; t.classList.add('on');
+	clearTimeout(t._timer);
+	t._timer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* ===================== 筛选 / 排序 ===================== */
+function filtered() {
+	const q = state.q.trim().toLowerCase();
+	let list = ENTRIES.filter(e => {
+		if (!q) return true;
+		const hay = [e.term, e.definition, (e.contexts||[]).map(c => [c.text, c.title, c.authors].join(' ')).join(' ')].join(' \n ').toLowerCase();
+		return hay.includes(q);
+	});
+	const val = (e) => ({ term:e.term.toLowerCase(), count:e.count, created:e.createdAt, updated:e.updatedAt })[state.sort];
+	list.sort((a,b) => {
+		const x = val(a), y = val(b);
+		const dir = state.sort === 'count' ? -1 : 1;
+		return x < y ? -1*dir : x > y ? 1*dir : 0;
+	});
+	return list;
+}
+
+/* ===================== 渲染 ===================== */
+function render() {
+	const box = $('content'); box.innerHTML = '';
+	if (state.view === 'entries') renderEntries(box);
+	else if (state.view === 'sources') renderSources(box);
+	else renderStats(box);
+}
+
+function renderEntries(box) {
+	const list = filtered();
+	if (!list.length) {
+		box.innerHTML = '<div class="empty"><div class="t">还没有词条</div>' +
+			'<div class="muted">在阅读器中划选一个陌生词汇，点击浮层里的「＋ 加入生词本」，词汇与上下文句子会直接收录，无需填写任何表单。</div>' +
+			'<div class="muted">释义默认就是那句上下文原文；之后在本窗口点击释义即可改写为自己的理解。</div></div>';
+		return;
+	}
+	const wrap = document.createElement('div'); wrap.className = 'list';
+	for (const e of list) wrap.appendChild(card(e));
+	box.appendChild(wrap);
+	$('status').textContent = `共 ${ENTRIES.length} 条词条 · 当前显示 ${list.length} 条`;
+}
+
+function srcLine(c) {
+	return `<div class="src"><b>${esc(c.title||'')}</b>` +
+		(c.authors ? `<span>${esc(c.authors)}</span>` : '') +
+		(c.year ? `<span>${esc(c.year)}</span>` : '') +
+		(c.pageLabel ? `<span class="page">p.${esc(c.pageLabel)}</span>` : '') +
+		`<span class="mini">在文献中定位</span></div>`;
+}
+
+function card(e) {
+	const c = (e.contexts && e.contexts[0]) || {};
+	const hide = state.quiz && !state.revealed.has(e.id);
+	const el = document.createElement('div'); el.className = 'card' + (hide ? ' quiz' : '');
+
+	const head = document.createElement('div'); head.className = 'card-head';
+	head.innerHTML =
+		`<span class="term">${hide ? '＿＿＿＿＿' : esc(e.term)}</span><span class="spacer"></span>` +
+		(e.count > 1 ? `<span class="count" title="重复收录次数">×${e.count}</span>` : '') +
+		(state.quiz ? `<button class="mini" data-act="toggle">${hide ? '显示答案' : '重新遮蔽'}</button>` : '') +
+		`<button class="mini danger" data-act="del">删除</button>`;
+
+	const body = document.createElement('div'); body.className = 'card-body';
+	if (!hide) {
+		const isAuto = !!e.definition && !!c.text && e.definition === c.text;
+		const def = document.createElement('div'); def.className = 'def';
+		def.innerHTML = `<span class="label">释义</span>` +
+			`<span class="def-text ${e.definition ? (isAuto ? 'is-auto' : '') : 'is-empty'}" title="点击改写释义">` +
+			(e.definition ? esc(e.definition) : '点击填写释义 —— 建议用自己的话概括，不必依赖机器翻译') + `</span>` +
+			(isAuto ? `<span class="hint">原文摘录 · 点击改写</span>` : '');
+		def.querySelector('.def-text').onclick = () => startEdit(e, def.querySelector('.def-text'));
+		body.appendChild(def);
+	}
+	if (c.text) {
+		const ownDef = !!e.definition && e.definition !== c.text;
+		const wrap = document.createElement('blockquote'); wrap.className = 'ctx';
+		if (hide || ownDef) {
+			wrap.innerHTML = (ownDef ? `<span class="label">原文</span>` : '') +
+				`<span class="ctx-text ${hide ? 'is-blanked' : ''}">${mark(c.text, e.term, hide)}</span>` + srcLine(c);
+		} else {
+			wrap.className = '';
+			wrap.innerHTML = srcLine(c);
+		}
+		body.appendChild(wrap);
+	}
+	if ((e.contexts||[]).length > 1) {
+		const d = document.createElement('details'); d.className = 'more';
+		d.innerHTML = `<summary>另有 ${e.contexts.length-1} 处上下文</summary>` +
+			e.contexts.slice(1).map(x => `<div class="ctx-mini">${mark(x.text||'', e.term)}<span class="muted"> — ${esc(x.title||'')} p.${esc(x.pageLabel||'')}</span></div>`).join('');
+		body.appendChild(d);
+	}
+
+	head.querySelectorAll('button[data-act]').forEach(b => b.onclick = () => {
+		const act = b.dataset.act;
+		if (act === 'toggle') { hide ? state.revealed.add(e.id) : state.revealed.delete(e.id); render(); }
+		if (act === 'del') { if (confirm(`确定删除《${e.term}》？`)) { ENTRIES = ENTRIES.filter(x => x.id !== e.id); render(); } }
+	});
+
+	el.append(head, body);
+	return el;
+}
+
+/* ---------- 释义原地编辑 ---------- */
+function startEdit(e, viewEl) {
+	const ta = document.createElement('textarea');
+	ta.className = 'def-input'; ta.rows = 3; ta.value = e.definition || '';
+	ta.placeholder = '用自己的话概括这个词在此语境中的含义…';
+	let closed = false;
+	const finish = (save) => {
+		if (closed) return; closed = true;
+		if (save) e.definition = ta.value.trim();
+		render();
+	};
+	ta.addEventListener('blur', () => finish(true));
+	ta.addEventListener('keydown', (ev) => {
+		if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+		else if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); finish(true); }
+	});
+	viewEl.parentNode.replaceChild(ta, viewEl);
+	ta.focus();
+	ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+function renderSources(box) {
+	const map = new Map();
+	for (const e of ENTRIES) for (const c of e.contexts) {
+		if (!map.has(c.title)) map.set(c.title, { title:c.title, authors:c.authors, year:c.year, terms:[] });
+		if (!map.get(c.title).terms.includes(e.term)) map.get(c.title).terms.push(e.term);
+	}
+	for (const [, s] of map) {
+		const d = document.createElement('div'); d.className = 'source';
+		d.innerHTML = `<div class="source-head"><span class="source-title">${esc(s.title)}</span>` +
+			`<span class="muted">${esc([s.authors, s.year].filter(Boolean).join(' · '))}</span><span class="spacer"></span>` +
+			`<span class="count">${s.terms.length} 词</span><button class="mini">打开文献</button></div>` +
+			`<div class="pills">${s.terms.map(t => `<button class="pill">${esc(t)}</button>`).join('')}</div>`;
+		d.querySelectorAll('.pill').forEach(p => p.onclick = () => focusTerm(p.textContent));
+		box.appendChild(d);
+	}
+	$('status').textContent = `来自 ${map.size} 篇文献`;
+}
+
+function focusTerm(term) {
+	state.view = 'entries'; state.q = term;
+	document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.view === 'entries'));
+	$('q').value = term; render();
+}
+
+function renderStats(box) {
+	const sources = new Set(ENTRIES.flatMap(e => e.contexts.map(c => c.title))).size;
+	const contexts = ENTRIES.reduce((n,e) => n + e.contexts.length, 0);
+	const top = [...ENTRIES].sort((a,b) => b.count - a.count).slice(0, 12);
+	const maxT = Math.max(1, ...top.map(e => e.count));
+
+	let html = `<div class="stats"><div class="kpis">
+		<div class="kpi"><b>${ENTRIES.length}</b><span>词条总数</span></div>
+		<div class="kpi"><b>${contexts}</b><span>上下文句子</span></div>
+		<div class="kpi"><b>${sources}</b><span>来源文献</span></div></div>`;
+
+	html += `<div class="pcard"><h3>高频词汇（重复遇到却仍陌生的词会浮到这里）</h3>` +
+		top.map(e => `<div class="bar-row clickable" data-term="${esc(e.term)}"><span class="bar-label">${esc(e.term)}</span>` +
+			`<div class="track"><div class="fill" style="width:${Math.max(3, e.count/maxT*100)}%"></div></div>` +
+			`<span class="val">${e.count}</span></div>`).join('') + `</div>`;
+
+	const days = Array.from({length:30}, (_,i) => (i % 7 === 3 ? 2 : (i % 5 === 0 ? 1 : 0)));
+	const maxD = Math.max(1, ...days);
+	html += `<div class="pcard"><h3>近 30 天收录趋势</h3><div class="spark">` +
+		days.map(n => `<i style="height:${Math.max(3, n/maxD*100)}%" title="${n} 条"></i>`).join('') + `</div></div>`;
+
+	box.innerHTML = html;
+	box.querySelectorAll('.bar-row.clickable').forEach(r => r.onclick = () => focusTerm(r.dataset.term));
+	$('status').textContent = `共 ${ENTRIES.length} 条词条`;
+}
+
+/* ===================== 阅读器划选 → 一键收录 ===================== */
+const floater = $('floater'), readerBody = $('readerBody');
+let pending = null;
+
+function sentenceOf(text, start) {
+	const END = /[.!?;]/;
+	let l = start, r = start;
+	while (l > 0 && !END.test(text[l-1])) l--;
+	while (r < text.length && !END.test(text[r])) r++;
+	let s = text.slice(l, r + (r < text.length ? 1 : 0)).replace(/\s+/g,' ').trim();
+	if (/^[a-z]/.test(s) && l > 0) {
+		const prev = text.slice(Math.max(0,l-40), l).split(' ');
+		s = (prev[prev.length-1] || '') + s;
+	}
+	return s;
+}
+
+const SRC = { title:'Corpus Linguistics in Practice', authors:'Biber, D. 等', year:'2019', pageLabel:'142' };
+
+document.addEventListener('mouseup', (ev) => {
+	if (ev.target.closest('.floater')) return;
+	const sel = window.getSelection();
+	const text = sel.toString().trim();
+	if (!text || text.length > 80 || !readerBody.contains(sel.anchorNode)) { floater.style.display = 'none'; return; }
+	const node = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode;
+	const p = node.closest('p') || readerBody;
+	const full = p.textContent.replace(/\s+/g,' ');
+	const idx = full.indexOf(text.replace(/\s+/g,' '));
+	const sentence = idx >= 0 ? sentenceOf(full, idx) : text;
+	pending = { term: text.replace(/[.,;:]$/,''), context: sentence };
+	const rect = sel.getRangeAt(0).getBoundingClientRect();
+	const host = readerBody.getBoundingClientRect();
+	floater.style.display = 'block';
+	floater.style.left = Math.max(8, rect.left - host.left + rect.width/2 - 70) + 'px';
+	floater.style.top = (rect.bottom - host.top + 8) + 'px';
+});
+
+/** 一键收录：词汇 + 上下文句子直接入库，释义先等于原句，之后可改写 */
+$('floatAdd').onclick = () => {
+	floater.style.display = 'none';
+	if (!pending) return;
+	const term = pending.term;
+	const ctxText = pending.context;
+	const exist = ENTRIES.find(e => e.term.toLowerCase() === term.toLowerCase());
+	const now = new Date().toISOString().slice(0,10);
+	if (exist) {
+		exist.count++;
+		if (!exist.contexts.some(c => c.text === ctxText)) exist.contexts.push(Object.assign({}, SRC, { text: ctxText }));
+		exist.updatedAt = now;
+		toast(`《${exist.term}》再次收录（第 ${exist.count} 次）`);
+	} else {
+		ENTRIES.unshift({ id:'e'+Date.now(), term, definition: ctxText, count:1,
+			createdAt: now, updatedAt: now, contexts:[Object.assign({}, SRC, { text: ctxText })] });
+		toast(`已收录《${term}》`);
+	}
+	pending = null;
+	state.q = ''; $('q').value = '';
+	render();
+};
+
+/* ===================== 工具栏 ===================== */
+$('fSort').onchange = (e) => { state.sort = e.target.value; render(); };
+$('q').oninput = (e) => { state.q = e.target.value; render(); };
+$('quiz').onchange = (e) => { state.quiz = e.target.checked; state.revealed.clear(); render(); };
+$('btnNew').onclick = () => {
+	const term = (prompt('新增生词 —— 词汇 / 术语', '') || '').trim();
+	if (!term) return;
+	const exist = ENTRIES.find(e => e.term.toLowerCase() === term.toLowerCase());
+	if (exist) { exist.count++; toast(`《${exist.term}》再次收录（第 ${exist.count} 次）`); }
+	else {
+		const now = new Date().toISOString().slice(0,10);
+		ENTRIES.unshift({ id:'e'+Date.now(), term, definition:'', count:1, createdAt:now, updatedAt:now, contexts:[] });
+		toast(`已收录《${term}》`);
+	}
+	render();
+};
+$('btnSet').onclick = () => alert('数据设置：立即备份、打开数据目录、清空全部词条。');
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+	document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+	t.classList.add('active'); state.view = t.dataset.view; render();
+});
+$('exp').onchange = (e) => {
+	const f = e.target.value; e.target.value = '';
+	if (!f) return;
+	const list = filtered();
+	let text = '', name = '生词本', ext = 'txt';
+	const cell = (v) => /[",\n]/.test(String(v||'')) ? '"'+String(v).replace(/"/g,'""')+'"' : String(v||'');
+	if (f === 'csv') {
+		ext = 'csv';
+		text = '词汇,释义,收录次数,上下文,来源\n' + list.map(e => [
+			e.term, e.definition, e.count, (e.contexts[0]||{}).text, (e.contexts[0]||{}).title
+		].map(cell).join(',')).join('\n');
+		text = '\uFEFF' + text;
+	} else if (f === 'md') {
+		ext = 'md';
+		text = '# 生词本导出\n\n| 词汇 | 释义 | 上下文 | 来源 |\n| --- | --- | --- | --- |\n' +
+			list.map(e => `| **${e.term}** | ${(e.definition||'—').replace(/\|/g,'\\|')} | ${((e.contexts[0]||{}).text||'').replace(/\|/g,'\\|')} | ${(e.contexts[0]||{}).title||''} |`).join('\n');
+	} else if (f === 'anki') {
+		text = list.map(e => `${e.term}\t${[e.definition, (e.contexts[0]||{}).text].filter(Boolean).join('<br>')}`).join('\n');
+	} else {
+		ext = 'json'; text = JSON.stringify({ version:1, entries:list }, null, 2);
+	}
+	const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+	const a = document.createElement('a');
+	a.href = URL.createObjectURL(blob); a.download = `${name}-2026-09-16.${ext}`; a.click();
+};
+
+render();
+</script>
+</body>
+</html>
